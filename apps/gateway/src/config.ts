@@ -396,6 +396,9 @@ function isLoopbackHost(host: string): boolean {
  * out a player URL and QR code that no headset can reach.
  */
 function isStaleConfiguredUrl(configured: string, lanAddresses: string[]): boolean {
+  // Inside a container, network interfaces only show the virtual container bridge
+  // (e.g. 172.18.0.x), so the host PC's actual LAN IP is not in lanAddresses.
+  if (process.env.DOCKER || existsSync('/.dockerenv')) return false;
   let host: string;
   try {
     host = new URL(configured).hostname.replace(/^\[|\]$/g, '');

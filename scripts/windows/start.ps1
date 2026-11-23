@@ -1,11 +1,17 @@
 [CmdletBinding()]
 param(
-  [switch]$Dev
+  [switch]$Dev,
+  [switch]$Docker
 )
 
 $ErrorActionPreference = 'Stop'
 $root = Resolve-Path (Join-Path $PSScriptRoot '..\..')
 Set-Location $root
+
+if ($Docker) {
+  & (Join-Path $PSScriptRoot 'start-docker.ps1')
+  return
+}
 
 if (-not (Test-Path (Join-Path $root 'node_modules'))) {
   throw 'Dependencies are missing. Run .\scripts\windows\install.ps1 first.'

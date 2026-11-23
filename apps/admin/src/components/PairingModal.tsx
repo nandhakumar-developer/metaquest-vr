@@ -25,26 +25,27 @@ export const PairingModal: React.FC<PairingModalProps> = ({ isOpen, onClose }) =
   const [qrDataUrl, setQrDataUrl] = useState<string | null>(null);
   const [linkError, setLinkError] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);
+  const [customHost, setCustomHost] = useState('');
+  const [isEditingHost, setIsEditingHost] = useState(false);
 
-  useEffect(() => {
-    if (!isOpen) return;
-    let cancelled = false;
+  const fetchLink = (host?: string) => {
     setLinkError(null);
-    setCopied(false);
-    getPlayerLink()
+    getPlayerLink(host)
       .then((link) => {
-        if (cancelled) return;
         setPlayerUrl(link.playerUrl);
         setQrDataUrl(link.qrDataUrl);
       })
       .catch((err: any) => {
-        if (cancelled) return;
         setPlayerUrl(gatewayConfig?.playerUrl ?? '');
         setLinkError(err?.message || 'Could not generate the player QR code.');
       });
-    return () => {
-      cancelled = true;
-    };
+  };
+
+  useEffect(() => {
+    if (!isOpen) return;
+    setLinkError(null);
+    setCopied(false);
+    fetchLink(customHost.trim() || undefined);
   }, [isOpen]);
 
   if (!isOpen) return null;
@@ -160,7 +161,35 @@ export const PairingModal: React.FC<PairingModalProps> = ({ isOpen, onClose }) =
                       )}
                       <span>{copied ? 'Copied' : 'Copy'}</span>
                     </button>
+                    <button
+                      type="button"
+                      onClick={() => setIsEditingHost(!isEditingHost)}
+                      className="text-[10px] text-[#004CE4] hover:underline font-medium shrink-0 ml-1"
+                    >
+                      {isEditingHost ? 'Cancel' : 'Change IP'}
+                    </button>
                   </div>
+                  {isEditingHost && (
+                    <div className="flex items-center gap-1.5 pt-1">
+                      <input
+                        type="text"
+                        placeholder="e.g. 192.168.1.50 or 10.0.0.5"
+                        value={customHost}
+                        onChange={(e) => setCustomHost(e.target.value)}
+                        className="h-[28px] flex-1 rounded-lg border border-[#CBD5E1] bg-white px-2.5 text-[11px] text-[#1E293B] focus:border-[#004CE4] focus:outline-none"
+                      />
+                      <button
+                        type="button"
+                        onClick={() => {
+                          fetchLink(customHost.trim() || undefined);
+                          setIsEditingHost(false);
+                        }}
+                        className="h-[28px] rounded-lg bg-[#004CE4] px-2.5 text-[11px] font-medium text-white hover:bg-[#003BB5]"
+                      >
+                        Apply IP
+                      </button>
+                    </div>
+                  )}
                   <p className="text-[10.5px] leading-relaxed text-[#8A8A8A]">
                     Scan the QR code or type this URL into{' '}
                     <strong className="font-semibold text-[#555555]">Meta Quest Browser</strong>. Open

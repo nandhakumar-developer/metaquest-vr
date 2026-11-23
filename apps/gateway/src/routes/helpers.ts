@@ -68,7 +68,13 @@ export function gatewayBaseUrlForRequest(
   request: FastifyRequest,
   ctx: GatewayContext,
 ): string {
-  const rawHost = request.headers.host;
+  const queryHost = (request.query as { host?: string } | undefined)?.host?.trim();
+  if (queryHost) {
+    const protocol = request.protocol === 'https' || ctx.config.tlsCertPath ? 'https' : 'http';
+    const hostWithPort = queryHost.includes(':') ? queryHost : `${queryHost}:${ctx.config.port}`;
+    return `${protocol}://${hostWithPort}`.replace(/\/+$/, '');
+  }
+  const rawHost = (request.headers['x-forwarded-host'] as string) || request.headers.host;
   if (rawHost) {
     try {
       const hostname = new URL(`http://${rawHost}`).hostname.replace(/^\[|\]$/g, '');

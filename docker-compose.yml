@@ -1,0 +1,20 @@
+services:
+  vrcc:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: vr-control-center
+    restart: unless-stopped
+    ports:
+      - "5000:5000"
+    environment:
+      - NODE_ENV=production
+      - GATEWAY_HOST=0.0.0.0
+      - GATEWAY_PORT=5000
+      - PUBLIC_GATEWAY_URL=${PUBLIC_GATEWAY_URL:-}
+    env_file:
+      - path: .env
+        required: false
+    volumes:
+      # Persist SQLite database, uploaded videos, thumbnails, and TLS certs on host
+      - ./storage:/app/storage

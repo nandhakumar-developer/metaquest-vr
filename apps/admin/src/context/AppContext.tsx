@@ -66,7 +66,7 @@ interface AppContextValue {
     positionSeconds?: number;
   }) => Promise<GroupPlaybackState>;
   stopGroupPlayback: () => Promise<void>;
-  getPlayerLink: () => Promise<{ playerUrl: string; qrDataUrl: string }>;
+  getPlayerLink: (customHost?: string) => Promise<{ playerUrl: string; qrDataUrl: string }>;
   pairDevice: (code: string, name: string) => Promise<void>;
   cancelPairing: (pairingId: string) => Promise<void>;
   startPreview: (deviceId: string) => Promise<void>;
@@ -389,8 +389,10 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     setGroup(state);
   };
 
-  const getPlayerLink = () =>
-    apiRequest<{ playerUrl: string; qrDataUrl: string }>('/api/player/link');
+  const getPlayerLink = (customHost?: string) =>
+    apiRequest<{ playerUrl: string; qrDataUrl: string }>(
+      customHost ? `/api/player/link?host=${encodeURIComponent(customHost)}` : '/api/player/link',
+    );
 
   const pairDevice = async (code: string, name: string) => {
     await apiRequest('/api/devices/pair', {

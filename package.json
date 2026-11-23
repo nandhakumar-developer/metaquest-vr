@@ -34,6 +34,8 @@
     "admin:create": "npm run admin:create -w @vrcc/gateway --",
     "https:setup": "node scripts/development/generate-https-cert.mjs",
     "quest:simulate": "npm run simulate -w @vrcc/gateway --",
+    "docker:start": "powershell -ExecutionPolicy Bypass -File scripts/windows/start-docker.ps1",
+    "docker:stop": "docker compose down",
     "clean": "node scripts/development/clean.mjs"
   },
   "devDependencies": {
