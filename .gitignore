@@ -75,3 +75,5 @@ keystore.properties
 .vscode/*
 !.vscode/extensions.json
 .idea/
+
+metaquest-vrcc.tar
